@@ -4,10 +4,12 @@
   const { sections, images, byHour, words } = JSON.parse($('#wheel-data').textContent);
   const params = new URLSearchParams(location.search);
   const lang = html.lang, sign = html.dir === 'rtl' ? -1 : 1;
-  const stage = $('[data-stage]'), ring = $('[data-ring]');
+  const stage = $('.stage[data-stage]'), ring = $('[data-ring]'), room = $('.pickr');
   const home = html.hasAttribute('data-home');
   const heading = $('[data-h2]'), name = $('[data-name]');
   const meta = $('[data-meta]'), cta = $('[data-cta]'), back = $('[data-back]');
+  const all = $('[data-all]'), groupBar = $('[data-groups]');
+  const stageButtons = [...document.querySelectorAll('[data-stage-mode]')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia('(min-width: 900px)');
   const asset = '/mj-preview-k7q2/v/wheel3/assets/';
@@ -27,6 +29,27 @@
       img.addEventListener('error', () => resolve(false), { once: true });
     });
   };
+
+  function syncStage() {
+    const search = new URLSearchParams(location.search);
+    const value = search.get('s');
+    html.dataset.stage = ['1', '2', '3'].includes(value) ? value :
+      home && search.get('h') === '3' ? '2' : '1';
+    for (const button of stageButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.stageMode === html.dataset.stage));
+    }
+  }
+  for (const button of stageButtons) button.addEventListener('click', () => {
+    if (html.dataset.stage === button.dataset.stageMode) return;
+    const url = new URL(location.href);
+    url.searchParams.set('s', button.dataset.stageMode);
+    history.pushState(null, '', url);
+    syncStage();
+    document.dispatchEvent(new Event('mj:preview-change'));
+  });
+  addEventListener('popstate', syncStage);
+  document.addEventListener('mj:preview-change', syncStage);
+  syncStage();
 
   function openWithLogo() {
     const cover = $('[data-cover]'), mark = $('[data-mark]'), fill = $('[data-fill]');
@@ -161,6 +184,12 @@
 
   let items = [], cups = [], p = 0, v = 0, target = null, front = -1;
   let frame = 0, last = 0, drag = null, section = null, motion = 1;
+  const initialSection = home ? Math.max(0, sections.findIndex(({ id }) => id === 'milk-shake')) : 0;
+  const dim = {
+    '0': [[1, 1, 1], [1, 1, 1]],
+    '1': [[1, 0.92, 0.84], [1, 0.98, 0.94]],
+    '2': [[1, 0.82, 0.70], [1.04, 0.94, 0.87]],
+  }[html.dataset.dim];
   const relative = (index) => wrap(index - p + items.length / 2, items.length) - items.length / 2;
   const along = (a, values) => {
     const i = Math.min(values.length - 2, Math.floor(a));
@@ -183,6 +212,7 @@
   function loadCup(cup) {
     if (cup.ready) return cup.ready;
     const { item, element, floor, cast } = cup;
+    if (!item.pic) return cup.ready = Promise.resolve(true);
     const { picture, im } = pictureFor(item.pic);
     element.append(picture);
     cast.src = asset + images[item.pic][2];
@@ -221,6 +251,7 @@
       if (section !== null || items[front] !== selected || prefetched === selected) return;
       prefetched = selected;
       nearby(selected.items, 0, wide.matches ? 2 : 1).forEach((item) => {
+        if (!item.pic) return;
         const { picture } = pictureFor(item.pic);
         // Detached pictures request the same formats used when the section opens.
         decode(picture.lastElementChild);
@@ -242,11 +273,16 @@
   function onFront(first) {
     const item = items[front];
     name.textContent = item[lang];
+    const tone = (section === null ? item : sections[section]).room;
+    for (const [part, colour] of Object.entries(tone)) {
+      room.style.setProperty('--section-' + part, colour);
+    }
     if (section === null) {
-      meta.textContent = item.items.length + ' ' + words.count + ' · ' + words.frm + ' ' + item.from + ' ' + words.cur;
+      meta.textContent = item.items.length + ' ' + words.count + ' · ' + words.frm + ' ' + item.from + ' ' + words.cur +
+        (item.kind === 'photo' ? ' · ' + words.source : '');
       cta.textContent = words.open;
     } else {
-      meta.textContent = item.price + ' ' + words.cur + (item.kind === 'temp' ? ' · ' + words.temp : '');
+      meta.textContent = item.price + ' ' + words.cur + (item.standin ? ' · ' + words.source : '');
       cta.textContent = words.add + ' · ' + item.price + ' ' + words.cur;
     }
     if (html.hasAttribute('data-open')) prepareSection();
@@ -267,19 +303,19 @@
         return;
       }
       const x = sign * Math.sign(distance) * along(a, arc);
-      const y = 0.07 * height * a ** 1.7;
+      const y = 0.07 * height * Math.min(a, 2) ** 1.7;
       const k = Math.max(0.5, 1 - 0.32 * a);
       const angle = sign * distance * 4;
       const tilt = angle * Math.PI / 180;
-      const [, , , ratio, baseX, baseY, baseWidth] = images[item.pic];
-      const imageHeight = item.kind === 'photo' ? slot : Math.min(height, slot / ratio);
+      const [, , , ratio, baseX, baseY, baseWidth] = images[item.pic] ?? [null, null, null, 1, .5, 1, 0];
+      const imageHeight = Math.min(height, slot / ratio);
       const imageWidth = imageHeight * ratio;
       const half = k * imageWidth / 2 * Math.cos(tilt);
       const lean = k * imageHeight * Math.sin(tilt);
       const left = x - half + Math.min(0, lean), right = x + half + Math.max(0, lean);
-      const room = Math.min(width / 2 - 4 - (Math.abs(x) + k * slot / 2),
-                            left + width / 2 - 4, width / 2 - 4 - right);
-      const opacity = Math.max(0, Math.min(1, room / 14)) * (a > 2.1 ? 1 - (a - 2.1) / 0.5 : 1);
+      const margin = Math.min(width / 2 - 4 - (Math.abs(x) + k * slot / 2),
+                              left + width / 2 - 4, width / 2 - 4 - right);
+      const opacity = Math.max(0, Math.min(1, margin / 14)) * (a > 2.1 ? 1 - (a - 2.1) / 0.5 : 1);
       if (opacity <= 0.01) {
         element.style.visibility = floor.style.visibility = 'hidden';
         return;
@@ -290,8 +326,8 @@
       element.style.transform = 'translate3d(calc(-50% + ' + x + 'px), ' + y + 'px, 0) rotate(' + angle + 'deg) scale(' + k + ')';
       element.style.zIndex = 100 - Math.round(a * 20);
       const light = Math.min(2, a);
-      element.style.filter = 'brightness(' + along(light, [1, 0.82, 0.70]) + ') saturate(' +
-        along(light, [1.04, 0.94, 0.87]) + ')';
+      element.style.filter = 'brightness(' + along(light, dim[0]) + ') saturate(' +
+        along(light, dim[1]) + ')';
       // Project the traced foot through the cup's rotation. The light itself stays fixed in the room.
       const footX = imageWidth * (baseX - 0.5), footY = imageHeight * (baseY - 1);
       const shadowX = x + k * (footX * Math.cos(tilt) - footY * Math.sin(tilt));
@@ -332,6 +368,8 @@
       const layers = document.createElement('div'), cast = new Image();
       const ambient = document.createElement('span'), contact = document.createElement('span');
       element.className = 'cup ' + item.kind;
+      if (item.kind === 'photo') element.style.setProperty('--image-ratio', images[item.pic][3]);
+      if (item.kind === 'text') element.textContent = item[lang];
       floor.className = 'floor-shadow';
       floor.setAttribute('aria-hidden', 'true');
       layers.className = 'shadow-layers';
@@ -383,6 +421,27 @@
     motion = Math.sign(target - p) || motion;
     kick();
   };
+  function showGroups(selected) {
+    groupBar.replaceChildren();
+    groupBar.hidden = !selected?.groups.length;
+    if (groupBar.hidden) return;
+    const choices = [{ id: 'all', [lang]: words.everything }, ...selected.groups];
+    for (const group of choices) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.group = group.id;
+      button.textContent = group[lang];
+      button.setAttribute('aria-pressed', String(group.id === 'all'));
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-pressed') === 'true') return;
+        groupBar.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
+        button.setAttribute('aria-pressed', 'true');
+        fill(group.items ? selected.items.filter(({ id }) => group.items.includes(id)) : selected.items);
+        tick();
+      });
+      groupBar.append(button);
+    }
+  }
   function pick() {
     if (!items.length) return;
     if (section !== null) {
@@ -396,6 +455,9 @@
     remember('mj-wheel3-section', selected.id);
     back.hidden = false;
     heading.textContent = selected[lang];
+    all.href = '/' + lang + '/' + selected.id + '/?look=rounds#items';
+    all.textContent = words.section_list;
+    showGroups(selected);
     tick(1);
     fill(selected.items);
   }
@@ -469,6 +531,9 @@
     section = null;
     back.hidden = true;
     heading.textContent = sectionTitle;
+    all.href = '/' + lang + '/menu/?look=rounds';
+    all.textContent = words.all;
+    showGroups(null);
     fill(sections, index);
     ring.focus({ preventScroll: true });
     prepareRest();
@@ -481,7 +546,7 @@
     waitForLogo([...tasks, fonts]);
     const start = () => {
       observer.disconnect();
-      if (!items.length) fill(sections);
+      if (!items.length) fill(sections, initialSection);
     };
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) start();
@@ -490,7 +555,8 @@
     ring.addEventListener('focus', start, { once: true });
     cta.addEventListener('focus', start, { once: true });
   } else {
-    waitForLogo([decode($('[data-stage-image]')), ...fill(sections), fonts]);
+    const dayPlate = html.dataset.stage === '1' ? [decode($('[data-stage-image]'))] : [];
+    waitForLogo([...dayPlate, ...fill(sections), fonts]);
   }
   const afterRelease = () => {
     prepareRest();

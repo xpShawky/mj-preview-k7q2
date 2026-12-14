@@ -4,6 +4,15 @@
   const modes = [...document.querySelectorAll('[data-mode]')];
   const languageLinks = [...document.querySelectorAll('[data-lang]')];
   const hero = $('[data-hero-art]');
+  const wide = matchMedia('(min-width: 700px)');
+  const categories = $('[data-home-categories]'), feature = $('[data-home-feature]');
+
+  function placeFeature() {
+    if (wide.matches) categories.after(feature);
+    else categories.before(feature);
+  }
+  wide.addEventListener('change', placeFeature);
+  placeFeature();
 
   function syncUrl() {
     const params = new URLSearchParams(location.search);
@@ -18,7 +27,8 @@
   }
 
   function switchHero() {
-    const mode = new URLSearchParams(location.search).get('h') === '2' ? '2' : '1';
+    const value = new URLSearchParams(location.search).get('h');
+    const mode = ['2', '3'].includes(value) ? value : '1';
     if (html.dataset.hero !== mode) {
       html.dataset.hero = mode;
       hero.replaceChildren($('#hero-' + mode).content.cloneNode(true));
@@ -31,8 +41,10 @@
     if (mode.dataset.mode === html.dataset.hero) return;
     history.pushState(null, '', mode.href);
     switchHero();
+    document.dispatchEvent(new Event('mj:preview-change'));
   });
   addEventListener('popstate', switchHero);
+  document.addEventListener('mj:preview-change', syncUrl);
   syncUrl();
 
   // Use the same cart and first-variant shape as the site's menu.
