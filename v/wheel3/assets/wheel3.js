@@ -1,15 +1,15 @@
 (() => {
   const $ = (selector) => document.querySelector(selector);
   const html = document.documentElement;
-  const { sections, images, plates, byHour, words } = JSON.parse($('#wheel-data').textContent);
+  const { sections, images, byHour, words } = JSON.parse($('#wheel-data').textContent);
   const params = new URLSearchParams(location.search);
   const lang = html.lang, sign = html.dir === 'rtl' ? -1 : 1;
-  const root = $('[data-pickr]'), stage = $('[data-stage]'), ring = $('[data-ring]');
-  const art = $('[data-set-art]'), heading = $('[data-h2]'), name = $('[data-name]');
+  const stage = $('[data-stage]'), ring = $('[data-ring]');
+  const home = html.hasAttribute('data-home');
+  const heading = $('[data-h2]'), name = $('[data-name]');
   const meta = $('[data-meta]'), cta = $('[data-cta]'), back = $('[data-back]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia('(min-width: 900px)');
-  const widePlate = matchMedia('(min-width: 700px)');
   const asset = '/mj-preview-k7q2/v/wheel3/assets/';
   const sectionTitle = heading.textContent;
   const wrap = (value, size) => ((value % size) + size) % size;
@@ -159,37 +159,6 @@
     if (soundOn) tick(1);
   });
 
-  const sceneButtons = [...document.querySelectorAll('[data-set]')];
-  let plateKey;
-  let plateReady;
-  function setStage(value) {
-    root.dataset.s = value;
-    sceneButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.set === value)));
-    const source = plates[value]?.[widePlate.matches ? 'wide' : 'tall'];
-    if (plateReady && source === plateKey) return plateReady;
-    plateKey = source;
-    art.classList.add('fallback');
-    art.replaceChildren();
-    if (!source) return plateReady = Promise.resolve();
-    const image = new Image();
-    image.alt = '';
-    image.fetchPriority = 'high';
-    image.src = asset + source;
-    art.append(image);
-    return plateReady = decode(image).then((ok) => {
-      if (ok) image.classList.add('ready');
-      return ok;
-    });
-  }
-  sceneButtons.forEach((button) => button.addEventListener('click', () => {
-    const value = button.dataset.set;
-    setStage(value);
-    const url = new URL(location.href);
-    url.searchParams.set('s', value);
-    history.replaceState(null, '', url);
-    tick();
-  }));
-
   let items = [], cups = [], p = 0, v = 0, target = null, front = -1;
   let frame = 0, last = 0, drag = null, section = null, motion = 1;
   const relative = (index) => wrap(index - p + items.length / 2, items.length) - items.length / 2;
@@ -234,6 +203,7 @@
     return [...new Set(indices)].map((i) => list[i]);
   }
   function prepareFirst() {
+    if (home) return [];
     const visible = cups.filter(({ element }) => element.style.visibility !== 'hidden').length;
     const radius = Math.floor(visible / 2) + 1;
     return nearby(cups, front, radius).map(loadCup);
@@ -245,7 +215,7 @@
   let prefetched;
   let preloadRun = 0;
   function prepareSection() {
-    if (section !== null) return;
+    if (home || section !== null) return;
     const selected = items[front];
     idle(() => {
       if (section !== null || items[front] !== selected || prefetched === selected) return;
@@ -258,7 +228,7 @@
     });
   }
   function prepareRest() {
-    if (section !== null) return;
+    if (home || section !== null) return;
     const run = ++preloadRun;
     const loadNext = () => {
       if (run !== preloadRun || section !== null || drag || frame) return;
@@ -284,6 +254,7 @@
   }
 
   function draw() {
+    if (!cups.length) return;
     const width = ring.clientWidth, height = cups[0].element.offsetHeight, slot = cups[0].element.offsetWidth;
     const gap = Math.max(16, slot * 0.18);
     const arc = [0, 0.84 * slot + gap, 1.43 * slot + 2 * gap, 1.93 * slot + 3 * gap];
@@ -307,7 +278,7 @@
       const lean = k * imageHeight * Math.sin(tilt);
       const left = x - half + Math.min(0, lean), right = x + half + Math.max(0, lean);
       const room = Math.min(width / 2 - 4 - (Math.abs(x) + k * slot / 2),
-                            left + width / 2, width / 2 - right);
+                            left + width / 2 - 4, width / 2 - 4 - right);
       const opacity = Math.max(0, Math.min(1, room / 14)) * (a > 2.1 ? 1 - (a - 2.1) / 0.5 : 1);
       if (opacity <= 0.01) {
         element.style.visibility = floor.style.visibility = 'hidden';
@@ -413,7 +384,9 @@
     kick();
   };
   function pick() {
+    if (!items.length) return;
     if (section !== null) {
+      if (home) document.dispatchEvent(new CustomEvent('mj:wheel-add', { detail: items[front] }));
       tick(1);
       if (!reduced.matches) cta.animate([{ transform: 'scale(.97)' }, { transform: 'none' }], 160);
       return;
@@ -428,7 +401,7 @@
   }
 
   ring.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary || e.button !== 0) return;
+    if (!items.length || !e.isPrimary || e.button !== 0) return;
     cancelAnimationFrame(frame);
     frame = 0;
     drag = { id: e.pointerId, x: e.clientX, p, lastX: e.clientX, time: e.timeStamp, moved: false };
@@ -469,7 +442,7 @@
   ring.addEventListener('pointercancel', release);
   ring.addEventListener('lostpointercapture', release);
   ring.addEventListener('wheel', (e) => {
-    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || drag) return;
+    if (!items.length || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || drag) return;
     e.preventDefault();
     target = null;
     v += sign * e.deltaX / 900;
@@ -477,6 +450,7 @@
     kick();
   }, { passive: false });
   ring.addEventListener('keydown', (e) => {
+    if (!items.length) return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       go((target ?? front) + sign * (e.key === 'ArrowRight' ? 1 : -1));
@@ -486,7 +460,6 @@
     }
   });
   addEventListener('resize', () => {
-    setStage(root.dataset.s);
     draw();
     prepareFirst();
   });
@@ -502,16 +475,23 @@
     tick();
   });
 
-  const firstPlate = setStage(params.get('s') === '3' ? '3' : '1');
-  const firstCups = fill(sections);
-  const heroImage = $('[data-hero]');
-  if (!heroImage.complete) html.setAttribute('data-waiting-hero', '');
-  const hero = decode(heroImage).then(ok => {
-    html.removeAttribute('data-waiting-hero');
-    return ok;
-  });
   const fonts = document.fonts?.ready;
-  waitForLogo([hero, firstPlate, ...firstCups, fonts]);
+  if (home) {
+    const tasks = [...document.querySelectorAll('[data-hero-image]')].map(decode);
+    waitForLogo([...tasks, fonts]);
+    const start = () => {
+      observer.disconnect();
+      if (!items.length) fill(sections);
+    };
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) start();
+    }, { rootMargin: '65px' });
+    observer.observe(stage);
+    ring.addEventListener('focus', start, { once: true });
+    cta.addEventListener('focus', start, { once: true });
+  } else {
+    waitForLogo([decode($('[data-stage-image]')), ...fill(sections), fonts]);
+  }
   const afterRelease = () => {
     prepareRest();
     prepareSection();
