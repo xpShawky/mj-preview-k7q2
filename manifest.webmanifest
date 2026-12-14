@@ -1,0 +1,17 @@
+{
+  "name": "Martin Juice",
+  "short_name": "Martin",
+  "description": "Juice, coffee and gelato in Tanta and Banha.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/mj-preview-k7q2/ar/",
+  "scope": "/mj-preview-k7q2/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
+  "icons": [
+    { "src": "/mj-preview-k7q2/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/mj-preview-k7q2/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/mj-preview-k7q2/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

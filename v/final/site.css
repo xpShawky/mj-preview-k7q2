@@ -1,0 +1,360 @@
+/* Martin Juice, D2 exam "after" build. One stylesheet for the three pages.
+   Rules: RULES.md A-F, mindset card 2 ("the product is the headline"). Numbers are explained in DECISIONS.md. */
+
+@font-face { font-family: "Rubik"; src: url(assets/fonts/rubik-latin.woff2) format("woff2"); font-weight: 300 900; font-display: swap;
+  unicode-range: U+20-7E, U+A0-FF, U+2010-2027, U+20AC, U+2212; }
+@font-face { font-family: "Rubik"; src: url(assets/fonts/rubik-arabic.woff2) format("woff2"); font-weight: 300 900; font-display: swap;
+  unicode-range: U+6??, U+750-77F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+@font-face { font-family: "Marhey"; src: url(assets/fonts/marhey-arabic.woff2) format("woff2"); font-weight: 300 700; font-display: swap;
+  unicode-range: U+6??, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+
+:root {
+  /* brand palette, taken from the before site's own tokens */
+  --plum: #741f61;          /* brand ink */
+  --plum-2: #86497a;        /* secondary text: 6.5:1 on white, 5.9:1 on warm paper */
+  --yellow: #ffda2a;        /* Martin yellow (the logo's sun) */
+  --paper: #fff;
+  --paper-warm: #f8f3ef;
+  --line: #e9dbe6;
+  --mango: #ffd79f; --strawberry: #fed2ce; --kiwi: #dce5ab;   /* fruit tints from the before's juice pages */
+
+  /* one padding number for the whole page (card 2): 144 desktop, 108 phone (0.75x) */
+  --pad: 144px;
+  --side: 72px;
+  --r: 28px;                /* one radius family: panels 28, buttons fully round */
+
+  --display: "Rubik", system-ui, sans-serif;
+  --text: "Rubik", system-ui, sans-serif;
+  --ease: cubic-bezier(0, 0, 0.5, 1);
+}
+[lang="ar"] { --display: "Marhey", "Rubik", sans-serif; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--plum); font: 400 17px/1.47 var(--text); letter-spacing: -0.01em; }
+[lang="ar"] body { font-size: 18px; line-height: 1.6; letter-spacing: 0; }
+[lang="ar"] .small { font-size: 15px; line-height: 1.5; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+p { text-wrap: pretty; }
+ul, ol { list-style: none; }
+
+/* ---------- type ladder: 88 / 56 / 24 / 17 / 14 (display:body 5.2) ---------- */
+.display { font: 500 88px/1.02 var(--display); letter-spacing: -0.022em; text-wrap: balance; }
+.h2 { font: 500 56px/1.05 var(--display); letter-spacing: -0.018em; text-wrap: balance; }
+.h3 { font: 500 24px/1.2 var(--text); letter-spacing: 0; }
+.num { font: 500 80px/1 var(--text); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.small { font-size: 14px; line-height: 1.43; letter-spacing: 0; color: var(--plum-2); }
+.soft { color: var(--plum-2); }
+.intro { max-width: 34em; color: var(--plum-2); }          /* skim copy: grey, key phrase in full colour */
+.intro strong { color: var(--plum); font-weight: 500; }
+[lang="ar"] .display { font-size: 76px; font-weight: 500; line-height: 1.15; letter-spacing: 0; }
+[lang="ar"] .h2 { line-height: 1.15; letter-spacing: 0; }
+[lang="ar"] .h3 { letter-spacing: 0; }
+[lang="ar"] .num { font-size: 72px; }                       /* keeps the Arabic H1 (76) the largest line */
+[lang="ar"] .num .ar-word { letter-spacing: 0; }
+
+/* ---------- layout ---------- */
+.wrap { max-width: calc(1296px + 2 * var(--side)); margin-inline: auto; padding-inline: var(--side); }
+.sec { padding-block: var(--pad); }
+.sec--warm { background: var(--paper-warm); }
+.sec--plum { background: var(--plum); color: var(--paper); }
+.sec--yellow { background: var(--yellow); }
+.head { display: grid; gap: 24px; margin-bottom: 64px; }   /* title-to-content 64 > item gaps 24 > inside 16 */
+
+/* ---------- actions ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; border-radius: 999px;
+  background: var(--yellow); color: var(--plum); font: 500 17px/1 var(--text); text-decoration: none;
+  transition: background-color 200ms var(--ease), transform 200ms var(--ease); }
+.btn:hover { background: #ffe35e; transform: translateY(-1px); }
+.btn:active { transform: scale(0.98); }
+.btn--plum { background: var(--plum); color: var(--paper); }
+.btn--plum:hover { background: #8a2a75; }
+.link { font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  transition: text-decoration-color 150ms var(--ease); }
+.link:hover { text-decoration-color: transparent; }
+:focus-visible { outline: 2px solid var(--plum); outline-offset: 3px; }
+.sec--plum :focus-visible { outline-color: var(--yellow); }
+
+/* ---------- top bar (the only blurred surface) ---------- */
+.bar { position: sticky; top: 0; z-index: 10; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.bar .wrap { display: flex; align-items: center; gap: 32px; height: 64px; }
+.bar .logo { height: 36px; width: auto; }
+.bar nav { display: flex; gap: 28px; margin-inline-start: auto; font-size: 15px; letter-spacing: 0; }
+.bar nav a { text-decoration: none; }
+.bar nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.bar .tel { font-weight: 500; font-variant-numeric: tabular-nums; }
+.dock { display: none; }
+
+/* ---------- hero: the cup, large, in real light ---------- */
+.hero { padding-block: 0; overflow-x: clip; }
+.hero .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 48px; align-items: center; }
+.hero-copy { display: grid; gap: 24px; justify-items: start; }
+.hero-copy .lead { max-width: 26em; }
+.hero-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 16px; }
+/* Revision 1: the stage bleeds to the page edge (inline-end) and to the top bar; no box, no radius */
+.stage { position: relative; height: clamp(540px, calc(100svh - 64px - 180px), 720px); overflow: hidden; background: var(--mango);
+  margin-inline-end: calc(-1 * var(--side) - max(0px, (100vw - 1296px - 2 * var(--side)) / 2)); }
+/* backdrop 108% tall from the top: its floor shadow (86% of the image) lands 7% above the stage bottom, so the cup can stand taller */
+.stage > picture img { position: absolute; inset: 0 0 auto 0; width: 100%; height: 108%; object-fit: cover; object-position: 50% 0; }
+.stage .cup { position: absolute; left: 50%; bottom: 7%; height: 91%; width: auto; max-width: none; transform: translateX(-50%); }
+/* neutral stage for the juice trio: warm wall, a flat floor band, soft contact shadows (no gradient) */
+.stage--neutral { background: var(--paper-warm); }
+.stage--neutral::after { content: ""; position: absolute; inset: auto 0 0 0; height: 24%; background: #efe5dd; }
+.stage--neutral .cup { z-index: 1; bottom: 9%; height: 84%; }
+.stage--neutral .cup--side { height: 70%; bottom: 11%; }
+.stage .cup--l { left: 25%; }
+.stage .cup--r { left: 75%; }
+.contact { position: absolute; z-index: 1; bottom: calc(9% - 14px); left: 50%; width: 30%; height: 28px; margin-left: -15%; border-radius: 50%;
+  background: rgba(116, 31, 97, 0.16); filter: blur(10px); }
+.contact--l { left: 25%; width: 24%; margin-left: -12%; bottom: calc(11% - 12px); }
+.contact--r { left: 75%; width: 24%; margin-left: -12%; bottom: calc(11% - 12px); }
+.price-line { font-variant-numeric: tabular-nums; }
+.price-line b { font-weight: 500; }
+.sizes > span { white-space: nowrap; }
+.cols span { color: var(--plum); font-weight: 500; }
+
+/* one signature motion: the hero cup settles onto its shadow (transform + opacity only) */
+@keyframes settle { from { opacity: 0; transform: translate(-50%, 28px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.stage .cup { animation: settle 640ms cubic-bezier(0.2, 0.7, 0.2, 1) 120ms both; }
+.stage .cup--side { animation-delay: 220ms; }
+
+/* ---------- section index: cut-outs, no boxes ---------- */
+.picks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 56px 24px; }
+.pick { display: grid; justify-items: center; gap: 4px; text-align: center; text-decoration: none; }
+.pick img { height: 208px; width: auto; object-fit: contain; margin-bottom: 16px; transition: transform 250ms var(--ease); }
+.pick:hover img { transform: translateY(-6px); }
+.pick b { font-weight: 500; }
+
+/* ---------- feature (affogato on plum) ---------- */
+.feature { display: grid; grid-template-columns: 6fr 5fr; gap: 72px; align-items: center; }
+.feature-img { width: 100%; max-width: 560px; justify-self: center; }
+.feature-copy { display: grid; gap: 24px; justify-items: start; }
+.feature-copy .soft, .sec--plum .soft { color: #e8cfe1; }   /* 9.6:1 on plum */
+.proof { display: grid; gap: 8px; padding-top: 32px; margin-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.24); width: 100%; }
+.proof .num { color: var(--yellow); }
+
+/* ---------- juices: three tinted panels ---------- */
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.tint { display: grid; grid-template-rows: auto 1fr; border-radius: var(--r); padding: 40px 32px 32px; text-decoration: none; }
+.tint img { height: 400px; width: auto; justify-self: center; margin-bottom: 32px; transition: transform 250ms var(--ease); }
+.tint:hover img { transform: translateY(-6px); }
+.tint .meta { display: grid; gap: 4px; }
+.tint .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.t-mango { background: var(--mango); } .t-strawberry { background: var(--strawberry); } .t-kiwi { background: var(--kiwi); }
+.after-trio { margin-top: 40px; }
+
+/* ---------- gelato: one big scoop + a printed menu list ---------- */
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+.panel { border-radius: var(--r); display: grid; place-items: center; padding: 48px; }
+.panel img { height: 520px; width: auto; }
+.list li { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding-block: 16px; border-bottom: 1px solid var(--line); }
+.list li:first-child { border-top: 1px solid var(--line); }
+.list .name { display: grid; gap: 0; }
+.list .price { font: 500 24px/1.2 var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.list + .link, .list + p { margin-top: 32px; display: inline-block; }
+
+/* ---------- coffee: price board, numbers large ---------- */
+.board-top { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: end; margin-bottom: 64px; }
+.board-top .duo { display: flex; align-items: flex-end; gap: 16px; }
+.board-top .duo img { width: 240px; }
+.board-top .duo img + img { width: 280px; }
+.board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.board li { display: grid; gap: 8px; align-content: start; padding-top: 24px; border-top: 1px solid var(--plum); }
+.board .num { font-size: 64px; }
+.board .num small { font-size: 17px; font-weight: 400; letter-spacing: 0; margin-inline-start: 6px; }
+
+/* ---------- milk shake: bare cut-outs on warm paper ---------- */
+.shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: end; }
+.shelf li { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.shelf img { height: 440px; width: auto; margin-bottom: 24px; }
+.shelf + p { margin-top: 48px; }
+
+/* ---------- branches and hotline (yellow) ---------- */
+.where { display: grid; grid-template-columns: 5fr 7fr; gap: 72px; align-items: start; }
+.where .num a { text-decoration: none; }
+.call { display: grid; gap: 24px; justify-items: start; }
+.call .num { margin-top: 16px; }
+.branches li { display: grid; grid-template-columns: 120px 1fr; gap: 24px; padding-block: 20px; border-bottom: 1px solid rgba(116, 31, 97, 0.24); }
+.branches li:first-child { border-top: 1px solid rgba(116, 31, 97, 0.24); }
+
+/* ---------- juices page ---------- */
+.strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
+.strip figure { margin: 0; display: grid; gap: 12px; }
+.strip figcaption { display: grid; gap: 4px; }
+.strip .sizes > span { display: block; }
+.strip .sizes .sep { display: none; }
+.strip img { width: 100%; max-width: 228px; aspect-ratio: 228 / 279; object-fit: cover; border-radius: 16px; }
+.menu { display: grid; grid-template-columns: 1fr 1fr; gap: 0 72px; }
+.menu .cols { display: grid; grid-template-columns: 1fr 72px 72px 64px; gap: 16px; padding-bottom: 12px; text-align: end; }
+.menu .cols span:first-child { text-align: start; }
+.menu li a { display: grid; grid-template-columns: 1fr 72px 72px 64px; gap: 16px; align-items: baseline; padding-block: 16px; border-top: 1px solid var(--line);
+  text-decoration: none; transition: background-color 150ms var(--ease); }
+.menu li:last-child a { border-bottom: 1px solid var(--line); }
+.menu li a:hover { background: var(--paper-warm); }
+.menu .name { display: grid; }
+.menu .p { font: 500 24px/1.2 var(--text); font-variant-numeric: tabular-nums; text-align: end; }
+.menu .go { text-align: end; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.next { display: flex; justify-content: space-between; align-items: center; gap: 24px; text-decoration: none; }
+
+/* ---------- footer ---------- */
+.foot { padding-block: 48px; }
+.foot .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
+.foot .logo { height: 32px; width: auto; }
+.foot .end { margin-inline-start: auto; }
+
+/* ---------- phone (390): sizes 0.45x display, padding 0.75x ---------- */
+@media (max-width: 900px) {
+  :root { --pad: 108px; --side: 20px; --r: 24px; }
+  body { font-size: 16px; }
+  [lang="ar"] body { font-size: 17px; }
+  .display { font-size: 40px; line-height: 1.05; letter-spacing: -0.015em; }
+  [lang="ar"] .display { font-size: 38px; line-height: 1.2; }
+  .h2 { font-size: 32px; line-height: 1.1; letter-spacing: -0.01em; }
+  [lang="ar"] .h2 { line-height: 1.25; }
+  .h3 { font-size: 20px; }
+  .num { font-size: 56px; }
+  [lang="ar"] .num { font-size: 52px; }
+  .head { margin-bottom: 40px; gap: 16px; }
+  .bar .wrap { height: 56px; gap: 16px; }
+  .bar .logo { height: 30px; }
+  .bar nav { gap: 20px; font-size: 15px; }
+  .bar nav .wide { display: none; }
+  .bar nav a { min-height: 44px; display: inline-flex; align-items: center; }
+  /* Revision 1: persistent bottom bar on phones (Menu / Branches / Order), 44 px targets */
+  .dock { position: fixed; z-index: 10; inset: auto 0 0 0; display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; align-items: center;
+    padding: 8px 20px calc(8px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.92); border-top: 1px solid var(--line);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  .dock a { min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; text-decoration: none; letter-spacing: 0; }
+  .dock .btn { min-height: 44px; padding: 0 20px; font-size: 15px; }
+  body { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+
+  .hero { padding-block: 16px 0; }
+  .hero .wrap { grid-template-columns: 1fr; gap: 20px; }
+  .stage { margin-inline: calc(-1 * var(--side)); }
+  .hero-copy { display: contents; }
+  .hero-copy h1 { order: 1; }
+  .stage { order: 2; height: 404px; }
+  .stage > picture img { height: auto; aspect-ratio: 800 / 1200; }   /* phone backdrop: shadow at 66% of 585 px = 385 px */
+  .hero-copy .lead { order: 3; }
+  .hero-copy .price-line { order: 4; margin-top: -8px; }
+  .hero-buy { order: 5; margin-top: 0; }
+  .hero-copy .small { order: 6; }
+  .stage .cup { height: 92%; bottom: 5%; }               /* base on the backdrop's shadow at 385 px */
+  .stage--neutral .cup { height: 84%; bottom: 9%; }
+  .stage--neutral .cup--side { height: 66%; bottom: 11%; }
+  .stage .cup--l { left: 21%; } .stage .cup--r { left: 79%; }
+  .tint .sizes > span { display: block; }
+  .shelf .sizes > span { display: block; }
+  .shelf .sizes .sep { display: none; }
+  .shelf .price-line { font-size: 14px; line-height: 1.43; }
+  .tint .sizes .sep { display: none; }
+
+  .picks { grid-template-columns: repeat(3, 1fr); gap: 32px 12px; }
+  .pick img { height: 128px; margin-bottom: 12px; }
+  .pick b { font-size: 15px; line-height: 1.3; }
+  .feature, .split, .where { grid-template-columns: 1fr; gap: 40px; }
+  .feature-img { max-width: 300px; }
+  .trio { grid-template-columns: 1fr; gap: 16px; }
+  .tint { grid-template-columns: 132px 1fr; grid-template-rows: none; align-items: center; gap: 16px; padding: 24px 20px; }
+  .tint img { height: 220px; margin: 0; }
+  .panel { padding: 32px; }
+  .panel img { height: 340px; }
+  .board-top { grid-template-columns: 1fr; gap: 32px; margin-bottom: 40px; }
+  .board-top .duo img { width: 140px; } .board-top .duo img + img { width: 170px; }
+  .board { grid-template-columns: 1fr 1fr; gap: 32px 16px; }
+  .board .num { font-size: 48px; }
+  .shelf { grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .shelf img { height: 200px; margin-bottom: 12px; }
+  .shelf .h3 { font-size: 17px; }
+  .branches li { grid-template-columns: 1fr; gap: 4px; }
+  .strip { grid-template-columns: repeat(5, 62%); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+  .strip figure { scroll-snap-align: start; }
+  .menu { grid-template-columns: 1fr; }
+  .menu .cols.second { display: none; }
+  .menu .cols, .menu li a { grid-template-columns: 1fr 56px 52px 44px; gap: 8px; }
+  .menu .go { font-size: 15px; }
+  .menu .name { display: grid; }
+.menu .p { font-size: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage .cup { animation: none; }
+  .btn, .pick img, .tint img, .link, .menu li a { transition: none; }
+  .btn:hover, .pick:hover img, .tint:hover img { transform: none; }
+}
+
+/* D6 hero options (?hero=a|b|c): one designed picture fills the stage, centred, no cup overlay */
+.stage--art > picture img { height: 100%; object-fit: cover; object-position: 50% 50%; }
+.stage--art.is-d > picture img { object-position: 62% 50%; }
+@media (max-width: 900px) { .stage--art.is-d > picture img { object-position: 50% 50%; } }
+
+/* Final version (2026-12-13): real-photo plates replace the generated cups; the numbered spread shows what is inside. */
+.stage--photo { background: #e2a85f; }
+.stage--photo picture, .stage--photo .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; }
+.stage .dot, .dot { position: absolute; z-index: 2; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: var(--yellow); color: var(--plum);
+  border: 2px solid var(--plum); display: grid; place-items: center; font: 500 14px/1 var(--text); }
+.legend { display: grid; gap: 6px; }
+.legend li { display: flex; gap: 10px; align-items: center; font-size: 15px; line-height: 1.5; }
+.legend b { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--yellow); border: 2px solid var(--plum); display: grid; place-items: center; font-size: 13px; font-weight: 500; }
+.photo-feature { border-radius: var(--r); aspect-ratio: 5 / 6; object-fit: cover; }
+.panel--photo { padding: 0; overflow: hidden; }
+.panel--photo img { width: 100%; height: 520px; object-fit: cover; }
+@media (max-width: 900px) { .panel--photo img { height: 300px; } .stage--photo { height: 300px; } }
+@media (max-width: 900px) {
+  .hero-copy .legend { order: 4; }
+  .stage--photo { height: 300px; }
+  .stage--photo > picture img { height: 100%; aspect-ratio: auto; }
+}
+
+/* "What is inside": the stage keeps the photo's own 4:3 so nothing is cropped; a number lights its part, the rest dims */
+.stage--photo { height: auto; aspect-ratio: 4 / 3; align-self: center; border-radius: 0; }
+.stage .spot, .parts .spot { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: rgba(40, 8, 32, 0.58);
+  -webkit-mask: radial-gradient(circle 92px at var(--x, 50%) var(--y, 50%), transparent 96%, #000 100%);
+          mask: radial-gradient(circle 92px at var(--x, 50%) var(--y, 50%), transparent 96%, #000 100%); }
+.is-spot > .spot { opacity: 1; }
+button.dot { cursor: pointer; padding: 0; }
+button.dot:focus-visible, .legend li:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
+.dot.on { background: var(--plum); color: var(--yellow); border-color: var(--yellow); }
+.legend li { cursor: pointer; border-radius: 999px; padding: 2px 10px 2px 2px; transition: background-color 200ms var(--ease); }
+[lang="ar"] .legend li { padding: 2px 2px 2px 10px; }
+.legend li.on { background: var(--yellow); }
+.parts-wrap { display: grid; gap: 10px; width: 100%; max-width: 460px; }
+.parts { position: relative; border-radius: 20px; overflow: hidden; aspect-ratio: 1100 / 619; }
+.parts img { width: 100%; height: 100%; object-fit: cover; }
+.legend--light li { color: #fff; } .legend--light li.on { color: var(--plum); }
+.sec--plum .parts-title { color: #e8cfe1; }
+@media (prefers-reduced-motion: no-preference) {
+  .stage .spot, .parts .spot { transition: opacity 350ms var(--ease); }
+  .dot { transition: background-color 200ms var(--ease), transform 200ms var(--ease); }
+  .dot:hover { transform: scale(1.12); }
+  @media (min-width: 901px) { .stage--photo .dot { animation: dotin 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .stage--photo .dot[data-n="1"] { animation-delay: 500ms; } .stage--photo .dot[data-n="2"] { animation-delay: 620ms; } .stage--photo .dot[data-n="3"] { animation-delay: 740ms; }
+    @keyframes dotin { from { transform: scale(0); } to { transform: scale(1); } } }
+}
+@media (max-width: 900px) { .stage--photo { height: auto; aspect-ratio: 4 / 3; } .stage .spot, .parts .spot { -webkit-mask-size: auto; } }
+
+/* The story of one cup (2026-12-13): three real frames from Martin's own post, swiped or chosen. */
+.story { display: grid; gap: 16px; }
+.story-reel { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--r); aspect-ratio: 4 / 5; max-height: 720px; }
+.story-reel::-webkit-scrollbar { display: none; }
+.story-frame { margin: 0; scroll-snap-align: start; position: relative; }
+.story-frame img { width: 100%; height: 100%; object-fit: cover; }
+.story-steps { display: flex; gap: 8px; }
+.story-steps button { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px 0 8px; border: 0; border-radius: 999px; background: var(--paper-warm);
+  color: var(--plum); font: 500 15px/1 var(--text); cursor: pointer; transition: background-color 200ms var(--ease); }
+[lang="ar"] .story-steps button { padding: 0 8px 0 18px; }
+.story-steps b { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #fff; font-weight: 500; }
+.story-steps button[aria-current="step"] { background: var(--yellow); }
+.story-steps button:focus-visible, .story-reel:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
+.hero .wrap { align-items: center; }
+@media (min-width: 901px) { .story-reel { max-height: min(720px, calc(100svh - 180px)); aspect-ratio: auto; height: min(720px, calc(100svh - 180px)); } }
+@media (max-width: 900px) {
+  .story { order: 2; margin-inline: calc(-1 * var(--side)); }
+  .story-reel { border-radius: 0; aspect-ratio: 4 / 5; max-height: 62svh; }
+  .story-steps { padding-inline: var(--side); }
+  .story-steps button { flex: 1; justify-content: center; padding: 0 6px; font-size: 14px; }
+}
+/* targets: every link and button at least 44 px tall */
+.top a, .link, .story-steps button, footer a { min-height: 44px; display: inline-flex; align-items: center; }

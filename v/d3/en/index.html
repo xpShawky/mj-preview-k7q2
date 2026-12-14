@@ -1,0 +1,100 @@
+﻿<!doctype html>
+<html lang="en" dir="ltr">
+<head><meta name="robots" content="noindex, nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Martin Juice · Affogato</title>
+  <link rel="stylesheet" href="../assets/d3.css">
+  <script src="../assets/d3.js" defer></script>
+</head>
+<body>
+  <header class="header wrap">
+    <a class="brand" href="/mj-preview-k7q2/v/d3/en/"><img src="/mj-preview-k7q2/logo/lockup.svg" alt="Martin Juice"></a>
+    <nav>
+      <a href="#menu">Menu</a>
+      <a class="locations" href="/mj-preview-k7q2/en/branch/">Locations</a>
+      <a href="/mj-preview-k7q2/en/checkout/" data-order hidden>Order (<span data-count>0</span>)</a>
+      <a href="/mj-preview-k7q2/v/d3/ar/" lang="ar" hreflang="ar">عربي</a>
+    </nav>
+  </header>
+  <main>
+    <figure class="scene coffee" data-finished="A hot espresso shot poured over a cold scoop of gelato." data-inside="Cold gelato scoop · Hot espresso shot">
+      <div class="frame">
+        <picture class="plate finished">
+          <source media="(min-width: 768px)" srcset="../assets/img/pour-wide.webp">
+          <img src="../assets/img/pour.webp" alt="Espresso pouring from a steel jug into a faceted glass with gelato" fetchpriority="high">
+        </picture>
+        <picture class="plate detail" aria-hidden="true">
+          <source media="(min-width: 768px)" srcset="../assets/img/scoop-wide.webp">
+          <img src="../assets/img/scoop.webp" alt="A scoop of gelato in a faceted glass beside a steel espresso jug" decoding="async">
+        </picture>
+        <div class="overlay wrap">
+          <h1>Affogato</h1>
+          <div class="controls">
+            <p class="price">EGP 90</p>
+            <div class="actions">
+              <button class="pill" type="button" data-add data-added="Added" data-error="Couldn’t save your order."><span>Add to order</span><span aria-hidden="true">Added</span></button>
+              <button class="word" type="button" data-reveal data-open="What’s inside?" data-back="Show the pour" aria-pressed="false" aria-controls="coffee-caption" disabled><span>What’s inside?</span><span aria-hidden="true">Show the pour</span></button>
+              <span class="sr" role="status" data-feedback></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="wrap" id="coffee-caption" aria-live="polite">A hot espresso shot poured over a cold scoop of gelato.</figcaption>
+    </figure>
+    <section class="menu wrap" id="menu">
+      <h2>The menu</h2>
+      <div>
+        <ul>
+          <li><a href="/mj-preview-k7q2/en/menu/#fresh-juices"><span>Fresh juices</span><span>Explore</span></a></li>
+          <li><a href="/mj-preview-k7q2/en/menu/#natural-smoothie"><span>Natural smoothie</span><span>Explore</span></a></li>
+          <li><a href="/mj-preview-k7q2/en/menu/#milk-shake"><span>Milk shake</span><span>Explore</span></a></li>
+          <li><a href="/mj-preview-k7q2/en/menu/#gelato"><span>Martin Italian gelato</span><span>Explore</span></a></li>
+          <li><a href="/mj-preview-k7q2/en/menu/#coffee"><span>Coffee</span><span>Explore</span></a></li>
+          <li><a href="/mj-preview-k7q2/en/menu/#iced-coffee"><span>Iced coffee drinks</span><span>Explore</span></a></li>
+        </ul>
+        <a class="full" href="/mj-preview-k7q2/en/menu/">Full menu</a>
+      </div>
+    </section>
+    <figure class="scene juice" data-finished="Fresh juice, straight from the press to the cup." data-inside="The Zumex press at Martin.">
+      <div class="frame">
+        <picture class="plate finished">
+          <source media="(min-width: 768px)" srcset="../assets/img/apple-wide.webp">
+          <img src="../assets/img/apple.webp" alt="A cup of fresh juice beside the press" loading="lazy">
+        </picture>
+        <picture class="plate detail" aria-hidden="true">
+          <source media="(min-width: 768px)" srcset="../assets/img/press-wide.webp">
+          <img src="../assets/img/press.webp" alt="Fresh juice flowing from the press into a cup" decoding="async">
+        </picture>
+        <div class="overlay wrap">
+          <h2>Fresh juices</h2>
+          <div class="controls">
+            <p class="price">20 items · from EGP 45</p>
+            <div class="actions">
+              <a class="pill" href="/mj-preview-k7q2/en/fresh-juices/">See the juices and order</a>
+              <button class="word" type="button" data-reveal data-open="How is it pressed?" data-back="Show the cup" aria-pressed="false" aria-controls="juice-caption" disabled><span>How is it pressed?</span><span aria-hidden="true">Show the cup</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="wrap" id="juice-caption" aria-live="polite">Fresh juice, straight from the press to the cup.</figcaption>
+    </figure>
+    <section class="pickup" aria-labelledby="pickup">
+      <div class="wrap pickup-grid">
+        <div>
+          <h2 id="pickup">Where are you picking up?</h2>
+          <p>Choose your Tanta branch and order ahead.</p>
+        </div>
+        <div>
+          <div class="actions">
+            <a class="pill" href="#menu" data-review data-checkout="/mj-preview-k7q2/en/checkout/">Review order</a>
+            <a class="word" href="/mj-preview-k7q2/en/branch/">Find a branch</a>
+          </div>
+          <p>For delivery, call <a class="word" href="tel:16507">16507</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+

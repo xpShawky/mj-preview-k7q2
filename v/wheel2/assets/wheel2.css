@@ -1,0 +1,71 @@
+/* The wheel, sketch 2 (2026-12-14): three circular variants on a light ground. The ground is neutral and only a
+   light spill takes the colour of the drink in front, so no brand colour ever sits behind a clashing drink.
+   Movement: the script positions the cups (transform and opacity only) from one number, the wheel's position;
+   it runs only while the wheel moves. Nothing follows the page's scroll. */
+@property --tint { syntax: "<color>"; inherits: true; initial-value: #f3eee9; }
+@font-face { font-family: Rubik; src: url(/mj-preview-k7q2/fonts/rubik-arabic.woff2) format("woff2"); font-weight: 300 900; unicode-range: U+0600-06FF, U+200C-200F, U+FE70-FEFF; }
+@font-face { font-family: Rubik; src: url(/mj-preview-k7q2/fonts/rubik-latin.woff2) format("woff2"); font-weight: 300 900; }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+body { font: 500 16px/1.5 Rubik, system-ui, sans-serif; color: #741f61; background: #f6f2ee; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px; padding: 0 16px; background: #fff; border-bottom: 1px solid #e9dbe6; }
+.top a { color: inherit; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.snd { min-height: 44px; padding: 0 14px; border: 2px solid #741f61; border-radius: 6px; background: #741f61; color: #fff; }
+.snd[aria-pressed="false"] { background: none; color: #741f61; text-decoration: line-through; }
+.hero { position: relative; height: min(46svh, 420px); overflow: hidden; display: grid; align-items: end; }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero div { position: relative; padding: 18px 20px; }
+.hero h1 { font-size: clamp(34px, 8vw, 72px); font-weight: 500; line-height: 1.15; color: #741f61; }
+.hero p { font-size: 13px; color: #291b22; background: #fff; display: inline-block; padding: 2px 8px; border-radius: 4px; margin-top: 6px; }
+
+.pickr { position: relative; padding: 14px 0 26px; transition: --tint 420ms; overflow: clip; }
+.tabs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 0 12px 10px; font-size: 13px; color: #5c2a50; }
+.tabs span { flex-basis: 100%; text-align: center; }
+.tabs button { min-height: 40px; padding: 0 14px; border: 2px solid #741f61; border-radius: 6px; background: none; font-weight: 700; }
+[data-v="a"] [data-set="a"], [data-v="b"] [data-set="b"], [data-v="c"] [data-set="c"] { background: #741f61; color: #fff; }
+.headrow { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; }
+.headrow h2 { font-size: clamp(24px, 6vw, 40px); font-weight: 700; line-height: 1.25; text-align: center; }
+.backsec { position: absolute; inset-inline-start: 12px; min-height: 44px; padding: 0 10px; border: 0; background: none; font-weight: 700; }
+.stage { position: relative; height: var(--stage); --stage: clamp(300px, 42svh, 400px); --cup: clamp(150px, 23svh, 210px); margin-top: 4px; }
+.set { position: absolute; inset: 0; pointer-events: none; }
+.ring { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; outline-offset: -6px; user-select: none; -webkit-user-select: none; }
+.ring:active { cursor: grabbing; }
+/* A cup lives in a slot of fixed width (two thirds of its height): a wide vessel is fitted into it, so spacing holds for every shape of cup. */
+.cup { position: absolute; left: 50%; bottom: var(--base, 22%); height: var(--cup); width: calc(var(--cup) * 0.66); display: flex; align-items: flex-end; transform-origin: 50% 100%; will-change: transform, opacity; }
+.cup img { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; pointer-events: none; -webkit-user-drag: none; }
+.cup.photo img { height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+/* Each cup carries its own contact shadow, so it moves and shrinks with the cup: a tight dark touch and a wider soft one. */
+.cup::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: -3.5%; height: 9%; background: radial-gradient(closest-side, rgb(41 27 34 / .42), rgb(41 27 34 / .12) 60%, transparent); }
+[data-v="c"] .cup::before { display: none; }
+.cup.temp img { opacity: .5; filter: saturate(.25); }
+.big { display: none; }
+.curtain { position: absolute; inset: 0; z-index: 300; display: grid; place-items: center; background: #f6f2ee; transition: opacity 260ms; }
+.curtain img { animation: breathe 900ms ease-in-out infinite alternate; }
+.curtain.gone { opacity: 0; pointer-events: none; }
+@keyframes breathe { from { opacity: .45; } to { opacity: 1; } }
+.what { text-align: center; padding: 4px 16px 0; min-height: 76px; }
+.what h3 { font-size: clamp(24px, 6.4vw, 38px); font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.what p { font-size: 16px; color: #5c2a50; }
+.go { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 18px; padding: 10px 16px 0; }
+.cta { min-height: 54px; min-width: min(100%, 250px); padding: 0 26px; border: 0; border-radius: 6px; background: #ffda2a; color: #291b22; font-size: 18px; font-weight: 700; transition: scale 120ms; }
+.cta:active { scale: .97; }
+.all { color: #741f61; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 5px; }
+
+/* A, the arc: cups ride the top of a large wheel; a soft pool of the front drink's colour under the middle cup. */
+[data-v="a"] .set { background: radial-gradient(circle at 50% 58%, var(--tint) 0%, transparent 44%), linear-gradient(#f6f6f3 62%, #e4e3df 100%); }
+/* B, the turntable: the cups stand around a round platform seen from above the rim; the ones behind are smaller and
+   dimmer; the set is a photograph of an empty studio, tinted by the front drink like light bouncing off it. */
+[data-v="b"] .stage { --stage: clamp(360px, 48svh, 440px); --cup: clamp(140px, 20svh, 176px); }
+[data-v="b"] { background: #ebe6e1; }
+[data-v="b"] .set { background: no-repeat #ebe6e1; -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 90%, transparent); mask-image: linear-gradient(transparent, #000 9%, #000 90%, transparent); }
+[data-v="b"] .set::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 50% 46% at 50% 66%, var(--tint), transparent 72%); mix-blend-mode: multiply; opacity: .55; }
+/* C, the dial: one drink stands still in a disc of its own colour; a curve of small cups under the thumb turns. */
+[data-v="c"] .stage { --stage: clamp(340px, 50svh, 460px); --cup: 80px; --base: 11%; }
+[data-v="c"] .set { background: radial-gradient(circle at 50% 32%, #fff 0, var(--tint) 28%, var(--tint) 31%, transparent 31.4%); }
+[data-v="c"] .big { display: block; position: absolute; left: 50%; top: 2%; height: 57%; translate: -50% 0; object-fit: contain; pointer-events: none; transition: opacity 140ms; }
+[data-v="c"] .big.photo { height: 44%; top: 14%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+@media (min-width: 900px) {
+  .stage { --stage: clamp(340px, 46svh, 460px); --cup: clamp(180px, 26svh, 260px); }
+  [data-v="b"] .stage { --stage: clamp(440px, 58svh, 540px); --cup: clamp(210px, 30svh, 280px); }
+  [data-v="c"] .stage { --cup: 100px; }
+}

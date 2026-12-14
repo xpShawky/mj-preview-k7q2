@@ -1,0 +1,265 @@
+/* Martin Juice, direction D5 "the merge" (2026-12-13): D3's opening and tokens + D4's shelf and in-place panel.
+   Type: Rubik 400 and 500 only, one family on both pages. Display 88 desktop / 44 phone.
+   Colour: paper #F8F3EF, ink #291B22, plum #741F61 (links, marks), yellow #FFDA2A only on order pills.
+   Motion: one family, opacity 160-320 ms, cubic-bezier(.22,1,.36,1), the cup lift on hover; nothing scroll-driven; reduced motion instant. */
+
+@font-face {
+  font-family: Rubik;
+  src: url("fonts/rubik-latin.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A0-FF, U+2010-2027, U+20AC, U+2212;
+}
+@font-face {
+  font-family: Rubik;
+  src: url("fonts/rubik-arabic.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F;
+}
+:root {
+  --paper: #f8f3ef;
+  --ink: #291b22;
+  --soft: #66525c;
+  --plum: #741f61;
+  --yellow: #ffda2a;
+  --rule: #d7cac5;
+  --edge: clamp(20px, calc(.69px + 4.952vw), 72px);
+  --gap: clamp(12px, calc(7.54px + 1.143vw), 24px);
+  --section: clamp(108px, calc(94.63px + 3.429vw), 144px);
+  --title: clamp(36px, calc(25.6px + 2.667vw), 64px);
+  --body: clamp(16px, calc(15.26px + .1905vw), 18px);
+  --cta: clamp(16px, calc(15.63px + .0952vw), 17px);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 16px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--body)/1.55 Rubik, sans-serif; }
+h1, h2, h3, p, figure, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+h1, h2, h3 { font-weight: 500; line-height: 1.16; }
+h2 { font-size: var(--title); }
+b { font-weight: 500; }
+:lang(en) :is(h1, h2, h3) { letter-spacing: -.025em; }
+a { color: var(--plum); text-underline-offset: .2em; }
+img { display: block; }
+button { font: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.wrap { width: min(calc(100% - 2 * var(--edge)), 1296px); margin-inline: auto; }
+.small { font-size: 14px; line-height: 1.45; color: var(--soft); }
+:lang(ar) .small { font-size: 15px; }
+.soft { color: var(--soft); }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- header ---------- */
+.header { height: clamp(64px, calc(58.06px + 1.524vw), 88px); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.header nav { display: flex; align-items: center; gap: clamp(2px, calc(1.524vw - 5.94px), 16px); }
+.header a, .word { display: inline-flex; justify-content: center; align-items: center; min-width: 44px; min-height: 44px; }
+.header nav a { padding-inline: 8px; color: var(--ink); font-size: var(--cta); text-decoration: none; white-space: nowrap; }
+.header nav a:hover { text-decoration: underline; }
+.header .tel { font-weight: 500; font-variant-numeric: tabular-nums; }
+.header .brand img { width: clamp(100px, calc(84.4px + 4vw), 152px); height: auto; }
+
+/* ---------- actions: yellow pill (order only) and a word link beside it ---------- */
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px var(--gap); }
+.pill, .word { font-size: var(--cta); font-weight: 500; line-height: 1.5; }
+.pill {
+  border: 0;
+  border-radius: 999px;
+  min-height: clamp(52px, calc(50.51px + .381vw), 56px);
+  padding-inline: clamp(24px, calc(21.03px + .762vw), 32px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--yellow);
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.word { background: transparent; border: 0; padding: 3px 0; color: var(--plum); text-decoration: underline; }
+.word:hover { text-decoration-color: transparent; }
+button.word { min-height: 48px; }
+button:disabled { cursor: default; }
+
+/* ---------- 1. the opening (D3) ---------- */
+.frame { display: grid; align-items: end; position: relative; isolation: isolate; overflow: clip; color: white; }
+.coffee .frame { height: clamp(480px, calc(362.86px + 30.03vw), 720px); background: #91351f; }
+.plate, .frame::before { position: absolute; inset: 0; }
+.plate { transition: opacity 320ms var(--ease); }
+.detail { opacity: 0; }
+.inside .detail { opacity: 1; }
+.frame::before {
+  content: "";
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(25 10 15 / 91%) 0%, rgb(25 10 15 / 76%) 23%, transparent 47%);
+}
+.overlay { position: relative; z-index: 2; padding-block: 24px 34px; min-height: 150px; display: flex; align-items: center; justify-content: space-between; gap: var(--gap); }
+.coffee h1 { font-size: clamp(44px, calc(27.66px + 4.19vw), 88px); line-height: 1.15; }
+.price { font-size: clamp(19px, calc(17.14px + .4762vw), 24px); line-height: 1.34; font-weight: 500; }
+.controls { display: flex; align-items: center; gap: var(--gap); }
+.frame .pill:focus-visible { outline-color: white; }
+.frame .word { color: white; }
+[data-add], [data-reveal] { display: inline-grid; place-items: center; }
+:is([data-add], [data-reveal]) span { grid-area: 1 / 1; }
+:is([data-add], [data-reveal]) span[aria-hidden="true"] { visibility: hidden; }
+.coffee figcaption {
+  display: flex;
+  align-items: center;
+  min-height: clamp(52px, calc(45.31px + 1.714vw), 70px);
+  font-size: clamp(14px, calc(13.63px + .0952vw), 15px);
+  line-height: 1.48;
+}
+.caption-in { animation: fade-in 160ms var(--ease) both; }
+@keyframes fade-in { from { opacity: .65; } to { opacity: 1; } }
+
+/* Pan and scale the two plates around the glass, independently of text direction (from D3). */
+.coffee .finished { --photo: url("img/pour.webp"); }
+.coffee .detail { --photo: url("img/scoop.webp"); }
+.plate::before {
+  content: "";
+  position: absolute;
+  inset: -42px;
+  background: var(--photo) center / cover no-repeat;
+  filter: blur(42px);
+}
+.plate img { position: absolute; object-fit: fill; mask-image: linear-gradient(black 86%, transparent); }
+@media (min-width: 768px) {
+  .coffee .finished { --photo: url("img/pour-wide.webp"); }
+  .coffee .detail { --photo: url("img/scoop-wide.webp"); }
+  .coffee .finished img {
+    width: 105.8%;
+    height: clamp(645px, calc(588px + 6vw), 674px);
+    left: 50%;
+    translate: -50% 0;
+    top: -75px;
+  }
+  .coffee .detail img {
+    width: 108.5%;
+    height: clamp(680px, calc(600px + 9.65vw), 739px);
+    top: -25px;
+    left: 50%;
+    translate: -40.02% 0;
+    mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent),
+      linear-gradient(black 87%, transparent);
+    mask-composite: intersect;
+  }
+}
+
+/* ---------- 2. the menu (D4 shelf, restyled to D3) ---------- */
+.menu { padding-block: clamp(20px, calc(-1.37px + 5.48vw), 80px) var(--section); }
+.menu h2 { margin-bottom: clamp(8px, calc(-.91px + 2.29vw), 34px); }
+.menu h2 .count { color: var(--soft); font-weight: 400; }
+.shelf { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0 8px; padding-top: 12px; }
+.cup { width: 100%; min-height: 44px; display: grid; justify-items: center; gap: 2px; padding: 0 0 8px; border: 0; background: none;
+  color: var(--ink); text-align: center; -webkit-tap-highlight-color: transparent; }
+.cup-stand { position: relative; width: 100%; height: 248px; display: flex; align-items: flex-end; justify-content: center;
+  border-bottom: 1px solid var(--rule); margin-bottom: 14px; }
+.cup-stand img { height: var(--h); width: auto; max-width: 100%; object-fit: contain; object-position: bottom;
+  transition: translate 240ms var(--ease); }
+.cup-stand::after { content: ""; position: absolute; inset: auto 14% -2px; height: 3px; background: var(--plum); opacity: 0;
+  transition: opacity 240ms var(--ease); }
+.cup[aria-selected="true"] .cup-stand::after { opacity: 1; }
+.cup:hover img, .cup:focus-visible img, .cup[aria-selected="true"] img { translate: 0 -10px; }
+.cup:focus-visible { outline: none; }
+.cup:focus-visible .cup-name { outline: 2px solid var(--plum); outline-offset: 3px; border-radius: 4px; }
+.cup-name { font-size: 16px; line-height: 1.3; }
+.cup[aria-selected="true"] .cup-name { font-weight: 500; }
+.cup .small { font-size: 13px; }
+
+/* the picked section's panel, opened in place under the shelf */
+.panes { margin-top: 40px; border-top: 1px solid var(--rule); }
+.pane { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 56px; align-items: start; padding-block: 48px 0; }
+.pane.has-photo { grid-template-columns: minmax(0, 1fr) 232px 340px; gap: 48px; }
+.pane.has-process { grid-template-columns: minmax(0, 1fr) 492px 340px; gap: 48px; }
+.pane:focus-visible { outline: 2px solid var(--plum); outline-offset: 8px; }
+.pane.in { animation: fade-in-full 240ms var(--ease) both; }
+@keyframes fade-in-full { from { opacity: 0; } to { opacity: 1; } }
+.pane-main { display: grid; gap: 16px; justify-items: start; align-content: start; }
+.pane h3 { font-size: clamp(30px, calc(22.57px + 1.905vw), 50px); line-height: 1.16; }
+.pane-main .actions { margin-top: 8px; }
+.facts { font-variant-numeric: tabular-nums; }
+.pane-media { display: grid; gap: 8px; align-content: start; }
+.pane.has-photo .pane-media img { width: 232px; height: 256px; object-fit: cover; border-radius: 4px; }
+.frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.frames figure { display: grid; gap: 8px; }
+.frames img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; }
+.frames figcaption { font-weight: 500; font-size: var(--cta); line-height: 1.35; }
+.pane-list { display: grid; gap: 8px; align-content: start; }
+.list li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 11px; border-bottom: 1px solid var(--rule); }
+.list li:first-child { border-top: 1px solid var(--rule); }
+.list .p { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- 3. branches and ordering ---------- */
+.pickup { border-top: 1px solid var(--rule); padding-block: var(--section); }
+.pickup-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 72px; align-items: start; }
+.call { display: grid; gap: 20px; justify-items: start; }
+.branches li { display: grid; grid-template-columns: 120px 1fr; gap: 24px; padding-block: 18px; border-bottom: 1px solid var(--rule); }
+.branches li:first-child { border-top: 1px solid var(--rule); }
+.city { font-weight: 500; }
+
+.foot { border-top: 1px solid var(--rule); padding-block: 40px; }
+.foot .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
+.foot img { width: 112px; height: auto; }
+.foot a { color: var(--plum); }
+.dock { display: none; }
+
+/* ---------- tablet: the shelf scrolls before it gets cramped ---------- */
+@media (max-width: 1180px) {
+  .shelf { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 8px;
+    margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); scroll-padding-inline: var(--edge); }
+  .shelf::-webkit-scrollbar { display: none; }
+  .shelf li { flex: 0 0 148px; scroll-snap-align: start; }
+  .pane.has-photo, .pane.has-process { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pane.has-photo .pane-list, .pane.has-process .pane-list { grid-column: 1 / -1; }
+  .pane.has-photo .pane-media img { width: 200px; height: 220px; }
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 767px) {
+  .header .wide { display: none; }
+  .header nav a { font-size: 15px; padding-inline: 6px; }
+
+  /* the opening is shorter so the first cups of the shelf show under it on a 390x844 screen */
+  .overlay { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 10px 12px; min-height: 0; padding-block: 0 20px; }
+  .coffee h1 { line-height: 1.05; }
+  .controls { display: contents; }
+  .price { justify-self: end; padding-block-end: 4px; }
+  .actions { grid-column: 1 / -1; }
+  .coffee .frame::before { background: linear-gradient(to top, rgb(25 10 15 / 93%), rgb(25 10 15 / 79%) 25%, transparent 42%); }
+  .coffee .finished img { width: 360px; height: 432px; left: 50%; translate: -50% 0; top: -42px; }
+  .coffee .detail img { width: 600px; height: 338px; left: 50%; translate: calc(-31.55% - 100px) 0; top: 16px; }
+
+  .menu h2 { font-size: 28px; }
+  .shelf li { flex: 0 0 29%; }
+  .cup-stand { height: 150px; margin-bottom: 10px; }
+  .cup-stand img { height: calc(var(--h) * .62); }
+  .cup:hover img, .cup:focus-visible img, .cup[aria-selected="true"] img { translate: 0 -6px; }
+  .cup-name { font-size: 15px; }
+  .panes { margin-top: 24px; }
+  .pane, .pane.has-photo, .pane.has-process { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block-start: 32px; }
+  .pane.has-photo .pane-media img { width: 100%; height: 220px; }
+  .frames { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 10px;
+    margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); scroll-padding-inline: var(--edge); }
+  .frames::-webkit-scrollbar { display: none; }
+  .frames figure { flex: 0 0 44%; scroll-snap-align: start; }
+
+  .pickup-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .branches li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .foot { padding-block-end: 112px; }
+
+  .dock { position: fixed; z-index: 10; inset: auto 0 0 0; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; align-items: center;
+    padding: 8px 20px calc(8px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--rule); }
+  .dock a { min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; color: var(--ink); text-decoration: none; }
+  .dock .pill { min-height: 44px; padding-inline: 16px; }
+}
+
+@media (hover: hover) {
+  .pill { transition: background-color 160ms var(--ease); }
+  .pill:hover { background: #ffe35e; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate, .cup-stand img, .cup-stand::after, .pill { transition: none; }
+  .caption-in, .pane.in { animation: none; }
+}
